@@ -6,34 +6,50 @@ on:
       - 'v*'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Extract version from tag
         id: version
-        run: echo "version=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
+        env:
+          TAG_REF: ${{ github.ref }}
+        run: |
+          tag="${TAG_REF#refs/tags/}"
+          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "Refusing to release from non-semver tag: ${tag}" >&2
+            exit 1
+          fi
+          echo "version=${tag}" >> "$GITHUB_OUTPUT"
 
       - name: Extract changelog for this version
-        id: changelog
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
         run: |
-          version="${GITHUB_REF#refs/tags/v}"
-          # Extract the section for this version from CHANGELOG.md
-          awk "/^## ${version}$/,/^## [0-9]/" CHANGELOG.md | sed '$d' | tail -n +2 > /tmp/release-notes.md
-          # If nothing found, use a default
+          version="${RELEASE_VERSION#v}"
+          # Pass the version as data (-v), not as an interpolated awk pattern.
+          awk -v ver="$version" '
+            $0 == "## " ver {flag=1; next}
+            flag && /^## [0-9]/ {exit}
+            flag
+          ' CHANGELOG.md > /tmp/release-notes.md
           if [ ! -s /tmp/release-notes.md ]; then
-            echo "Release ${{ steps.version.outputs.version }}" > /tmp/release-notes.md
+            printf 'Release %s\n' "$RELEASE_VERSION" > /tmp/release-notes.md
           fi
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           tag_name: ${{ steps.version.outputs.version }}
-          name: "${{ steps.version.outputs.version }}"
+          name: ${{ steps.version.outputs.version }}
           body_path: /tmp/release-notes.md
           draft: false
           prerelease: false
