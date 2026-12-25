@@ -9,7 +9,7 @@ set -euo pipefail
 source "$(dirname "$0")/lib/parse-settings.sh"
 detect_platform
 
-SETTINGS_FILE=".claude/gerdsenai.local.md"
+SETTINGS_FILE="$(resolve_settings_file)"
 
 # Check if settings file exists
 if [[ ! -f "$SETTINGS_FILE" ]]; then

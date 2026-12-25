@@ -15,6 +15,9 @@
         "source": "url",
         "url": "https://github.com/GerdsenAI/GerdsenAI-Markdown-To-PDF-Suite-Claude-Plugin.git"
       },
+      "homepage": "https://github.com/GerdsenAI/GerdsenAI-Markdown-To-PDF-Suite-Claude-Plugin",
+      "repository": "https://github.com/GerdsenAI/GerdsenAI-Markdown-To-PDF-Suite-Claude-Plugin",
+      "license": "MIT",
       "category": "documents",
       "version": "0.7.0"
     }

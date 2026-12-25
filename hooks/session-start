@@ -10,7 +10,7 @@ if ! source "$SCRIPT_DIR/../scripts/lib/parse-settings.sh" 2>/dev/null; then
 fi
 detect_platform
 
-SETTINGS_FILE=".claude/gerdsenai.local.md"
+SETTINGS_FILE="$(resolve_settings_file)"
 
 # Quick check: does the settings file exist?
 # If not, exit silently — users discover the plugin through commands, not unsolicited alerts

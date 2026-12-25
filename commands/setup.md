@@ -7,7 +7,7 @@ You are managing the GerdsenAI Document Builder installation and configuration.
 
 ## Steps
 
-1. **Detect state**: Read `.claude/gerdsenai.local.md` to check if the Document Builder is already configured.
+1. **Detect state**: Resolve the plugin settings file (`$GERDSENAI_SETTINGS_FILE` if set, otherwise `.claude/gerdsenai-settings.md`; if that file is missing, use an existing `.claude/gerdsenai*.md` from a previous install). Read it to check if the Document Builder is already configured.
 
 ---
 
@@ -40,7 +40,7 @@ Follow the full setup wizard:
    - Legal
    - A3
 
-7. Create the settings file at `.claude/gerdsenai.local.md`. **IMPORTANT on Windows**: Use Python to write this file with LF line endings (`newline='\n'`), not the Write tool, because CRLF breaks the bash YAML parser:
+7. Create the settings file at `$GERDSENAI_SETTINGS_FILE` if set, otherwise `.claude/gerdsenai-settings.md`. **IMPORTANT on Windows**: Use Python to write this file with LF line endings (`newline='\n'`), not the Write tool, because CRLF breaks the bash YAML parser:
    ```yaml
    ---
    document_builder_path: "<install_path>"
@@ -113,7 +113,7 @@ The Document Builder is installed. Present a menu using AskUserQuestion:
    - **Code blocks**: diff, treeview, shell, generic color schemes
    - **Mermaid**: enabled, theme, viewport, max width, error handling
    - **Export**: optimize_size, PDF variant, compress images, embed fonts
-   - **Research**: citation style (from `.claude/gerdsenai.local.md`, default: APA)
+   - **Research**: citation style (from the plugin settings file, default: APA)
 
 5. Ask the user what they want to change. Use AskUserQuestion for common choices.
 
@@ -122,7 +122,7 @@ The Document Builder is installed. Present a menu using AskUserQuestion:
    - Show current selections, let user pick or add new logos
    - Copy new logo files to `<document_builder_path>/Assets/`
 
-7. Apply config.yaml changes using the Edit tool. Apply settings changes by updating `.claude/gerdsenai.local.md`.
+7. Apply config.yaml changes using the Edit tool. Apply settings changes by updating the resolved plugin settings file.
 
 8. After making changes, offer to do a test build to verify the configuration works.
 

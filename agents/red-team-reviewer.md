@@ -70,7 +70,7 @@ Build a structured manifest categorizing every discovered tool:
 
 ### Settings Resolution
 
-Read `.claude/gerdsenai.local.md` to get the `document_builder_path`. Determine the venv Python path:
+Read the plugin settings file (`$GERDSENAI_SETTINGS_FILE` if set, otherwise `.claude/gerdsenai-settings.md`; fall back to an existing `.claude/gerdsenai*.md`) to get the `document_builder_path`. Determine the venv Python path:
 - Windows: `<document_builder_path>/venv/Scripts/python.exe`
 - macOS/Linux: `<document_builder_path>/venv/bin/python`
 
@@ -78,7 +78,7 @@ Read `.claude/gerdsenai.local.md` to get the `document_builder_path`. Determine 
 
 Run the unified vector DB initializer:
 ```
-<venv_python> '${CLAUDE_PLUGIN_ROOT}/scripts/vector-db-init.py' '.claude/gerdsenai.local.md' 'redteam'
+<venv_python> '${CLAUDE_PLUGIN_ROOT}/scripts/vector-db-init.py' '.claude/gerdsenai-settings.md' 'redteam'
 ```
 
 Parse the JSON output to determine active backends and collection/index names. Supports dual mode (ChromaDB + Pinecone simultaneously), single mode, or in-context fallback.
@@ -86,8 +86,8 @@ Parse the JSON output to determine active backends and collection/index names. S
 ### Prior Findings Check
 
 Query for existing red-team data from prior sessions using the initialized backend(s):
-- ChromaDB: `<venv_python> '${CLAUDE_PLUGIN_ROOT}/scripts/chromadb-store.py' query '<collection>' 'prior findings unresolved BLOCK WARN' --n-results 10 --settings '.claude/gerdsenai.local.md'`
-- Pinecone: `<venv_python> '${CLAUDE_PLUGIN_ROOT}/scripts/pinecone-store.py' query '<index>' 'prior findings unresolved BLOCK WARN' --n-results 10 --settings '.claude/gerdsenai.local.md'`
+- ChromaDB: `<venv_python> '${CLAUDE_PLUGIN_ROOT}/scripts/chromadb-store.py' query '<collection>' 'prior findings unresolved BLOCK WARN' --n-results 10 --settings '.claude/gerdsenai-settings.md'`
+- Pinecone: `<venv_python> '${CLAUDE_PLUGIN_ROOT}/scripts/pinecone-store.py' query '<index>' 'prior findings unresolved BLOCK WARN' --n-results 10 --settings '.claude/gerdsenai-settings.md'`
 
 If prior findings exist: "Found N prior findings. Will cross-reference and check for regressions."
 
@@ -285,7 +285,7 @@ Present findings using the Multi-Domain Output format from the reference (Part 8
 Present options using AskUserQuestion:
 - **"Help me fix all BLOCK findings"** — walk through each, apply via Edit, re-verify
 - **"Help me fix BLOCKs and WARNs"** — comprehensive fix walkthrough
-- **"Generate a PDF report"** — write findings as markdown, build via `bash '${CLAUDE_PLUGIN_ROOT}/scripts/build.sh' '.claude/gerdsenai.local.md' '<report>'`
+- **"Generate a PDF report"** — write findings as markdown, build via `bash '${CLAUDE_PLUGIN_ROOT}/scripts/build.sh' '.claude/gerdsenai-settings.md' '<report>'`
 - **"Store findings and exit"** — ensure all in vector DB
 - **"I'll fix these myself"** — end review
 

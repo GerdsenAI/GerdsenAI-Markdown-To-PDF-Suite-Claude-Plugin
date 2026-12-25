@@ -8,7 +8,7 @@ You are building markdown files into PDFs using the GerdsenAI Document Builder.
 
 ## Steps
 
-1. **First-run check**: Read `.claude/gerdsenai.local.md` to get settings. If the file doesn't exist or `document_builder_path` is missing/invalid:
+1. **First-run check**: Resolve the plugin settings file (`$GERDSENAI_SETTINGS_FILE` if set, otherwise `.claude/gerdsenai-settings.md`; if missing, an existing `.claude/gerdsenai*.md` from a previous install). Read it to get settings. If no settings file exists or `document_builder_path` is missing/invalid:
    - Don't just tell the user to run setup — offer to run it inline
    - Say: "The Document Builder isn't configured yet. Want me to set it up now?"
    - If yes, follow the setup workflow, then continue with the build
@@ -43,7 +43,7 @@ You are building markdown files into PDFs using the GerdsenAI Document Builder.
 
 6. Run the build script:
    ```
-   bash '${CLAUDE_PLUGIN_ROOT}/scripts/build.sh' '.claude/gerdsenai.local.md' '<markdown_file_path>' [--output-dir '<dir>'] [--output-name '<name>']
+   bash '${CLAUDE_PLUGIN_ROOT}/scripts/build.sh' '.claude/gerdsenai-settings.md' '<markdown_file_path>' [--output-dir '<dir>'] [--output-name '<name>']
    ```
 
 7. **Report the result**:
@@ -77,7 +77,7 @@ Use `model: sonnet` for cost efficiency when building multiple files.
 
 7. **Build each file**: Run the build script for each file:
    ```
-   bash '${CLAUDE_PLUGIN_ROOT}/scripts/build.sh' '.claude/gerdsenai.local.md' '<markdown_file>' --output-dir '<dir>'
+   bash '${CLAUDE_PLUGIN_ROOT}/scripts/build.sh' '.claude/gerdsenai-settings.md' '<markdown_file>' --output-dir '<dir>'
    ```
 
 8. **Report results**: Show a summary table:

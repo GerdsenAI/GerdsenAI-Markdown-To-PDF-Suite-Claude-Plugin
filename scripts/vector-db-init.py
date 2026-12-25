@@ -23,11 +23,34 @@ Settings it reads:
     document_builder_path       Used to locate venv Python
 """
 
+import glob
 import json
 import os
 import re
 import subprocess
 import sys
+
+CANONICAL_SETTINGS_FILE = os.path.join(".claude", "gerdsenai-settings.md")
+
+
+def resolve_settings_file(explicit=None):
+    """Return the plugin settings path.
+
+    Order: GERDSENAI_SETTINGS_FILE, an existing explicit path, the canonical
+    ``.claude/gerdsenai-settings.md``, then any leftover ``.claude/gerdsenai*.md``
+    from older installs.
+    """
+    env_path = os.environ.get("GERDSENAI_SETTINGS_FILE")
+    if env_path:
+        return os.path.expanduser(env_path)
+    if explicit and os.path.isfile(explicit):
+        return explicit
+    if os.path.isfile(CANONICAL_SETTINGS_FILE):
+        return CANONICAL_SETTINGS_FILE
+    for path in glob.glob(os.path.join(".claude", "gerdsenai*.md")):
+        if os.path.isfile(path):
+            return path
+    return explicit or CANONICAL_SETTINGS_FILE
 
 
 # --- YAML Front Matter Parser (matches bash parse-settings.sh pattern) ---
@@ -211,7 +234,7 @@ def main():
         }))
         sys.exit(1)
 
-    settings_path = sys.argv[1]
+    settings_path = resolve_settings_file(sys.argv[1])
     context = sys.argv[2].lower()
 
     valid_contexts = ("research", "sprint", "redteam")

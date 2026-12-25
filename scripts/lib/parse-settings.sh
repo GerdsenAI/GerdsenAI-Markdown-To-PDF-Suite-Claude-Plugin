@@ -28,6 +28,38 @@ detect_platform() {
   fi
 }
 
+# --- Settings path resolution ---
+# Canonical per-project settings file. Override with GERDSENAI_SETTINGS_FILE.
+# Older installs stored a gitignored `.claude/gerdsenai*.md` file; those are
+# still accepted when the canonical path is absent.
+GERDSEN_DEFAULT_SETTINGS_FILE=".claude/gerdsenai-settings.md"
+
+resolve_settings_file() {
+  if [[ -n "${GERDSENAI_SETTINGS_FILE:-}" ]]; then
+    echo "${GERDSENAI_SETTINGS_FILE/#\~/$HOME}"
+    return 0
+  fi
+
+  if [[ -f "$GERDSEN_DEFAULT_SETTINGS_FILE" ]]; then
+    echo "$GERDSEN_DEFAULT_SETTINGS_FILE"
+    return 0
+  fi
+
+  local candidate
+  local old_nullglob
+  old_nullglob="$(shopt -p nullglob 2>/dev/null || true)"
+  shopt -s nullglob
+  for candidate in .claude/gerdsenai*.md; do
+    if [[ -f "$candidate" ]]; then
+      eval "${old_nullglob:-shopt -u nullglob}"
+      echo "$candidate"
+      return 0
+    fi
+  done
+  eval "${old_nullglob:-shopt -u nullglob}"
+  echo "$GERDSEN_DEFAULT_SETTINGS_FILE"
+}
+
 # --- YAML Front Matter Parser ---
 # Reads a settings file and exports all known fields as GERDSEN_* variables.
 # Usage: parse_settings "/path/to/settings.md"

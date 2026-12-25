@@ -44,8 +44,15 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-# Expand ~ in settings path
+# Expand ~ in settings path. If the given file is missing, fall back to
+# GERDSENAI_SETTINGS_FILE / canonical / leftover gerdsenai*.md from older installs.
 SETTINGS_FILE="${SETTINGS_FILE/#\~/$HOME}"
+if [[ ! -f "$SETTINGS_FILE" ]]; then
+  RESOLVED="$(resolve_settings_file)"
+  if [[ -f "$RESOLVED" ]]; then
+    SETTINGS_FILE="$RESOLVED"
+  fi
+fi
 
 # Parse settings using shared library
 parse_settings "$SETTINGS_FILE"
