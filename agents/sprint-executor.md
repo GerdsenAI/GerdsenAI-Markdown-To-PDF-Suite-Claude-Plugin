@@ -57,7 +57,7 @@ Build a structured manifest categorizing every discovered tool:
 
 ### Settings Resolution
 
-Read the plugin settings file (`$GERDSENAI_SETTINGS_FILE` if set, otherwise `.claude/gerdsenai-settings.md`; fall back to an existing `.claude/gerdsenai*.md`) to get the `document_builder_path`. Determine the venv Python path:
+Resolve `<settings_file>`: if `$GERDSENAI_SETTINGS_FILE` is set, use that path exclusively (do not fall back if it is missing). Otherwise use `.claude/gerdsenai-settings.md` if it exists, else the first C-locale-sorted `.claude/*.local.md` that contains `document_builder_path:`. Read it to get the `document_builder_path`. Determine the venv Python path:
 - Windows: `<document_builder_path>/venv/Scripts/python.exe`
 - macOS/Linux: `<document_builder_path>/venv/bin/python`
 
@@ -65,7 +65,7 @@ Read the plugin settings file (`$GERDSENAI_SETTINGS_FILE` if set, otherwise `.cl
 
 Run the unified vector DB initializer:
 ```
-<venv_python> '${CLAUDE_PLUGIN_ROOT}/scripts/vector-db-init.py' '.claude/gerdsenai-settings.md' 'sprint'
+<venv_python> '${CLAUDE_PLUGIN_ROOT}/scripts/vector-db-init.py' '<settings_file>' 'sprint'
 ```
 
 Parse the JSON output to determine active backends and collection/index names. Supports dual mode (ChromaDB + Pinecone simultaneously), single mode, or in-context fallback.

@@ -219,7 +219,7 @@ A depth tier (50-100+ pages) that uses the best of whatever your machine has:
 
 ### Plugin Settings
 
-After running `/gerdsenai:setup`, your settings are stored at `.claude/gerdsenai-settings.md` (gitignored; override the path with `GERDSENAI_SETTINGS_FILE`) with these fields:
+After running `/gerdsenai:setup`, your settings are stored at `.claude/gerdsenai-settings.md` (setup adds this path to the project `.gitignore`; override with `GERDSENAI_SETTINGS_FILE`) with these fields:
 
 | Setting | Description |
 |---------|-------------|

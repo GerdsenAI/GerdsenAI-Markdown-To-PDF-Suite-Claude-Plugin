@@ -7,7 +7,7 @@ You are managing the GerdsenAI Document Builder installation and configuration.
 
 ## Steps
 
-1. **Detect state**: Resolve the plugin settings file (`$GERDSENAI_SETTINGS_FILE` if set, otherwise `.claude/gerdsenai-settings.md`; if that file is missing, use an existing `.claude/gerdsenai*.md` from a previous install). Read it to check if the Document Builder is already configured.
+1. **Detect state**: Resolve `<settings_file>`: if `$GERDSENAI_SETTINGS_FILE` is set, use that path exclusively (do not fall back if it is missing). Otherwise use `.claude/gerdsenai-settings.md` if it exists, else the first C-locale-sorted `.claude/*.local.md` that contains `document_builder_path:`. Read it to check if the Document Builder is already configured.
 
 ---
 
@@ -40,7 +40,7 @@ Follow the full setup wizard:
    - Legal
    - A3
 
-7. Create the settings file at `$GERDSENAI_SETTINGS_FILE` if set, otherwise `.claude/gerdsenai-settings.md`. **IMPORTANT on Windows**: Use Python to write this file with LF line endings (`newline='\n'`), not the Write tool, because CRLF breaks the bash YAML parser:
+7. Create the settings file at `$GERDSENAI_SETTINGS_FILE` if set, otherwise `.claude/gerdsenai-settings.md`. Then add that same path to the project's `.gitignore` if it is not already ignored (create `.gitignore` when this is a git repo and none exists). **IMPORTANT on Windows**: Use Python to write the settings file with LF line endings (`newline='\n'`), not the Write tool, because CRLF breaks the bash YAML parser:
    ```yaml
    ---
    document_builder_path: "<install_path>"

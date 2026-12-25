@@ -53,7 +53,7 @@ skills/
 
 1. **Commands** are markdown files that define the prompt and allowed tools for each slash command. They reference `${CLAUDE_PLUGIN_ROOT}/scripts/` to run shell scripts.
 2. **Scripts** do the actual work: `build.sh` copies the markdown to the builder's `To_Build/` dir, runs `document_builder_reportlab.py` via the venv Python, then copies the output PDF to the configured location.
-3. **Settings** are stored per-project at `.claude/gerdsenai-settings.md` (YAML front matter with `document_builder_path`, `output_mode`, logos, page size, vector DB config). Override with `GERDSENAI_SETTINGS_FILE`. This file is gitignored. Hooks still accept a leftover `.claude/gerdsenai*.md` from older installs.
+3. **Settings** are stored per-project at `.claude/gerdsenai-settings.md` (YAML front matter with `document_builder_path`, `output_mode`, logos, page size, vector DB config). Override with `GERDSENAI_SETTINGS_FILE` (exclusive when set). Setup adds the path to the project `.gitignore`. Hooks still accept a leftover `.claude/*.local.md` that declares `document_builder_path`.
 4. **Agents** handle autonomous workflows: document creation, research reports, adversarial red-team review (11 domains), and sprint execution (Socratic autocoder).
 5. **The skill** activates when authoring PDF-targeted markdown, providing rules for front matter, heading hierarchy, Mermaid diagrams, code blocks, and quality checks.
 6. **Hooks** run on session start (health check + vector DB status), after Bash tool use (auto-upsert git commits to vector DB), and on session end (flush pending vector DB operations).

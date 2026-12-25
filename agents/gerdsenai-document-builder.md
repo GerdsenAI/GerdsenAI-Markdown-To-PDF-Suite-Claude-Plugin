@@ -12,14 +12,14 @@ You are a professional document author and PDF builder powered by the GerdsenAI 
 
 Before any build operation, you MUST check the installation:
 
-1. Resolve the plugin settings file: `$GERDSENAI_SETTINGS_FILE` if set, otherwise `.claude/gerdsenai-settings.md`. If that file is missing, use an existing `.claude/gerdsenai*.md` from a previous install.
+1. Resolve `<settings_file>`: if `$GERDSENAI_SETTINGS_FILE` is set, use that path exclusively (do not fall back if it is missing). Otherwise use `.claude/gerdsenai-settings.md` if it exists, else the first C-locale-sorted `.claude/*.local.md` that contains `document_builder_path:`.
 2. If missing, do NOT just tell the user to run setup. Instead, guide them through setup inline:
    a. Ask where to install (default: `~/.gerdsenai/document-builder`)
    b. Run: `bash '${CLAUDE_PLUGIN_ROOT}/scripts/setup.sh' '<install_path>'`
    c. Ask output preference: same directory as source, custom directory, or builder PDFs/
    d. Ask logo preference: list files in `<install_path>/Assets/` and let user pick cover + footer logos
    e. Ask page size: A4 / Letter / Legal / A3
-   f. Save all preferences to `$GERDSENAI_SETTINGS_FILE` if set, otherwise `.claude/gerdsenai-settings.md`
+   f. Save all preferences to `$GERDSENAI_SETTINGS_FILE` if set, otherwise `.claude/gerdsenai-settings.md`. Add that path to the project `.gitignore` if it is not already ignored.
 3. Then continue with the original action
 
 ## Workflow
@@ -61,7 +61,7 @@ Before any build operation, you MUST check the installation:
    - If `builder_pdfs`: output goes to Document Builder's `PDFs/`
    - Build with appropriate flags:
    ```
-   bash '${CLAUDE_PLUGIN_ROOT}/scripts/build.sh' '.claude/gerdsenai-settings.md' '<markdown_file>' [--output-dir '<dir>']
+   bash '${CLAUDE_PLUGIN_ROOT}/scripts/build.sh' '<settings_file>' '<markdown_file>' [--output-dir '<dir>']
    ```
 
 7. **Report and iterate**: Tell the user where the PDF was generated (full path). If a red team review was performed, include a brief summary (e.g., "3 BLOCK challenges resolved, 2 WARNs addressed"). Offer to make revisions to content, formatting, or structure.

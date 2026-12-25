@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### Public-repo hygiene
-- **Canonical settings path** — per-project plugin settings are `.claude/gerdsenai-settings.md` (override with `GERDSENAI_SETTINGS_FILE`). Hooks and scripts still read a leftover `.claude/gerdsenai*.md` from older installs so existing projects keep working.
+- **Canonical settings path** — per-project plugin settings are `.claude/gerdsenai-settings.md` (override with `GERDSENAI_SETTINGS_FILE`, exclusive when set). Hooks and scripts still read a leftover `.claude/*.local.md` that declares `document_builder_path`. Setup adds the settings path to the project `.gitignore`.
 - **Marketplace license metadata** — `.claude-plugin/marketplace.json` now declares MIT with homepage and repository links matching `plugin.json`.
 
 ## 0.8.1

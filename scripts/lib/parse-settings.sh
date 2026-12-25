@@ -29,10 +29,30 @@ detect_platform() {
 }
 
 # --- Settings path resolution ---
-# Canonical per-project settings file. Override with GERDSENAI_SETTINGS_FILE.
-# Older installs stored a gitignored `.claude/gerdsenai*.md` file; those are
-# still accepted when the canonical path is absent.
+# Canonical per-project settings file. Override with GERDSENAI_SETTINGS_FILE
+# (exclusive: a set override is used even when the file is missing).
+# Older installs used a gitignored `.claude/*.local.md` file; those are still
+# accepted when the override is unset and the canonical path is absent.
+# Only a regular file whose front matter has document_builder_path: qualifies.
+# LC_ALL=C sort matches Python sorted() for ASCII paths.
 GERDSEN_DEFAULT_SETTINGS_FILE=".claude/gerdsenai-settings.md"
+
+_first_legacy_settings_file() {
+  local candidate
+  local old_nullglob
+  old_nullglob="$(shopt -p nullglob 2>/dev/null || true)"
+  shopt -s nullglob
+  local files=(.claude/*.local.md)
+  eval "${old_nullglob:-shopt -u nullglob}"
+  ((${#files[@]})) || return 0
+  while IFS= read -r candidate; do
+    [[ -f "$candidate" ]] || continue
+    if grep -q '^document_builder_path:' "$candidate" 2>/dev/null; then
+      echo "$candidate"
+      return 0
+    fi
+  done < <(printf '%s\n' "${files[@]}" | LC_ALL=C sort)
+}
 
 resolve_settings_file() {
   if [[ -n "${GERDSENAI_SETTINGS_FILE:-}" ]]; then
@@ -45,18 +65,13 @@ resolve_settings_file() {
     return 0
   fi
 
-  local candidate
-  local old_nullglob
-  old_nullglob="$(shopt -p nullglob 2>/dev/null || true)"
-  shopt -s nullglob
-  for candidate in .claude/gerdsenai*.md; do
-    if [[ -f "$candidate" ]]; then
-      eval "${old_nullglob:-shopt -u nullglob}"
-      echo "$candidate"
-      return 0
-    fi
-  done
-  eval "${old_nullglob:-shopt -u nullglob}"
+  local legacy
+  legacy="$(_first_legacy_settings_file)"
+  if [[ -n "$legacy" ]]; then
+    echo "$legacy"
+    return 0
+  fi
+
   echo "$GERDSEN_DEFAULT_SETTINGS_FILE"
 }
 
