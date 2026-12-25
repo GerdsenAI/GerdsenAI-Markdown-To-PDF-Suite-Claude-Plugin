@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Public-repo hygiene
+- **Canonical settings path** — per-project plugin settings are `.claude/gerdsenai-settings.md` (override with `GERDSENAI_SETTINGS_FILE`, exclusive when set). Hooks and scripts still read a leftover `.claude/*.local.md` that declares `document_builder_path`. Setup adds the settings path to the project `.gitignore`.
+- **Marketplace license metadata** — `.claude-plugin/marketplace.json` now declares MIT with homepage and repository links matching `plugin.json`.
+
 ## 0.8.1
 
 ### Mermaid Rendering Fix
@@ -110,7 +116,7 @@
 
 ### Infrastructure Improvements
 - **Shared YAML parser** — extracted platform detection and YAML front matter parsing into `scripts/lib/parse-settings.sh`. All five bash scripts (`build.sh`, `verify-install.sh`, `session-start`, `setup.sh`, `update.sh`) now source this library instead of duplicating the parser.
-- **Quiet session-start hook** — when `.claude/gerdsenai.local.md` is missing (user hasn't configured the plugin), the hook exits silently instead of printing a warning. Users discover the plugin through commands, not unsolicited alerts. Stale-source detection still fires for configured projects.
+- **Quiet session-start hook** — when plugin settings are missing (user hasn't configured the plugin), the hook exits silently instead of printing a warning. Users discover the plugin through commands, not unsolicited alerts. Stale-source detection still fires for configured projects.
 
 ### New Capabilities
 - **ChromaDB local vector storage** — `scripts/chromadb-store.py` provides local persistent vector storage as a Pinecone alternative. Uses SQLite persistence and built-in embeddings — no cloud account or API keys needed. The research pipeline discovers ChromaDB automatically and uses it when Pinecone is unavailable. Priority: Pinecone > ChromaDB > in-context.

@@ -30,7 +30,7 @@ scripts/                      ← Shell scripts executed by commands
   chromadb-report.py          ← ChromaDB reporting (report, health)
   source-tracker.py           ← Source monitoring (extract, check, update, list-stale)
   lib/
-    parse-settings.sh         ← Shared library: platform detection + YAML parser
+    parse-settings.sh         ← Shared library: platform detection, settings path resolution, YAML parser
 hooks/
   hooks.json                  ← SessionStart, PostToolUse, Stop hook registration
   vector-db-hooks.sh          ← Vector DB automation (commit upsert, session flush)
@@ -53,7 +53,7 @@ skills/
 
 1. **Commands** are markdown files that define the prompt and allowed tools for each slash command. They reference `${CLAUDE_PLUGIN_ROOT}/scripts/` to run shell scripts.
 2. **Scripts** do the actual work: `build.sh` copies the markdown to the builder's `To_Build/` dir, runs `document_builder_reportlab.py` via the venv Python, then copies the output PDF to the configured location.
-3. **Settings** are stored per-project at `.claude/gerdsenai.local.md` (YAML front matter with `document_builder_path`, `output_mode`, logos, page size, vector DB config). This file is gitignored.
+3. **Settings** are stored per-project at `.claude/gerdsenai-settings.md` (YAML front matter with `document_builder_path`, `output_mode`, logos, page size, vector DB config). Override with `GERDSENAI_SETTINGS_FILE` (exclusive when set). Setup adds the path to the project `.gitignore`. Hooks still accept a leftover `.claude/*.local.md` that declares `document_builder_path`.
 4. **Agents** handle autonomous workflows: document creation, research reports, adversarial red-team review (11 domains), and sprint execution (Socratic autocoder).
 5. **The skill** activates when authoring PDF-targeted markdown, providing rules for front matter, heading hierarchy, Mermaid diagrams, code blocks, and quality checks.
 6. **Hooks** run on session start (health check + vector DB status), after Bash tool use (auto-upsert git commits to vector DB), and on session end (flush pending vector DB operations).
@@ -61,7 +61,7 @@ skills/
 
 ### Settings YAML Front Matter Format
 
-The settings file (`.claude/gerdsenai.local.md`) uses YAML front matter parsed by bash regex in all scripts. The parser is line-by-line `key: value` — no nested structures. Key fields: `document_builder_path`, `output_mode` (`same_directory`|`custom`|`builder_pdfs`), `default_output_dir`, `cover_logo`, `footer_logo`, `preferred_page_size`, plus `vector_db_*` fields for backend config (mode, embedding models, chunking, re-ranking, hooks).
+The settings file (`.claude/gerdsenai-settings.md`) uses YAML front matter parsed by bash regex in all scripts. The parser is line-by-line `key: value` — no nested structures. Key fields: `document_builder_path`, `output_mode` (`same_directory`|`custom`|`builder_pdfs`), `default_output_dir`, `cover_logo`, `footer_logo`, `preferred_page_size`, plus `vector_db_*` fields for backend config (mode, embedding models, chunking, re-ranking, hooks).
 
 ### Build Script Output
 

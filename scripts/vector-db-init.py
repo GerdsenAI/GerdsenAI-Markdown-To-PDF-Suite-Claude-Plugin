@@ -23,11 +23,56 @@ Settings it reads:
     document_builder_path       Used to locate venv Python
 """
 
+import glob
 import json
 import os
 import re
 import subprocess
 import sys
+
+CANONICAL_SETTINGS_FILE = os.path.join(".claude", "gerdsenai-settings.md")
+
+
+def _has_document_builder_path(path):
+    """True if a settings file declares document_builder_path in front matter."""
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            for line in handle:
+                if line.startswith("document_builder_path:"):
+                    return True
+    except OSError:
+        return False
+    return False
+
+
+def _first_legacy_settings_file():
+    """First C-locale-sorted `.claude/*.local.md` with document_builder_path."""
+    paths = sorted(glob.glob(os.path.join(".claude", "*.local.md")))
+    for path in paths:
+        if os.path.isfile(path) and _has_document_builder_path(path):
+            return path
+    return None
+
+
+def resolve_settings_file(explicit=None):
+    """Return the plugin settings path.
+
+    Order: GERDSENAI_SETTINGS_FILE (exclusive, even if missing), an existing
+    explicit path, the canonical ``.claude/gerdsenai-settings.md``, then the
+    first sorted leftover ``.claude/*.local.md`` that declares
+    ``document_builder_path``.
+    """
+    env_path = os.environ.get("GERDSENAI_SETTINGS_FILE")
+    if env_path:
+        return os.path.expanduser(env_path)
+    if explicit and os.path.isfile(explicit):
+        return explicit
+    if os.path.isfile(CANONICAL_SETTINGS_FILE):
+        return CANONICAL_SETTINGS_FILE
+    legacy = _first_legacy_settings_file()
+    if legacy:
+        return legacy
+    return explicit or CANONICAL_SETTINGS_FILE
 
 
 # --- YAML Front Matter Parser (matches bash parse-settings.sh pattern) ---
@@ -211,7 +256,7 @@ def main():
         }))
         sys.exit(1)
 
-    settings_path = sys.argv[1]
+    settings_path = resolve_settings_file(sys.argv[1])
     context = sys.argv[2].lower()
 
     valid_contexts = ("research", "sprint", "redteam")
@@ -221,6 +266,20 @@ def main():
             "error": f"Invalid context '{context}'. Must be one of: {', '.join(valid_contexts)}"
         }))
         sys.exit(1)
+
+    # A missing override or settings file is not empty YAML. Do not apply
+    # chromadb defaults; stay in-context until a readable file is present.
+    if not os.path.isfile(settings_path):
+        print(json.dumps({
+            "success": True,
+            "mode": "none",
+            "backends": {},
+            "primary": "in-context",
+            "sync_mode": "none",
+            "message": "Settings file not found. Using in-context memory only.",
+            "settings_path": settings_path,
+        }))
+        sys.exit(0)
 
     # Parse settings
     settings = parse_settings(settings_path)

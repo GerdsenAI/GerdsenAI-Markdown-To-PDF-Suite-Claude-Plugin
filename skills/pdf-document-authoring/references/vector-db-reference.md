@@ -140,7 +140,7 @@ Hooks exit silently if vector DB is not configured or settings file is missing.
 
 ## Settings Reference
 
-All settings are stored in `.claude/gerdsenai.local.md` as flat YAML front matter.
+All settings are stored in `.claude/gerdsenai-settings.md` as flat YAML front matter (override with `GERDSENAI_SETTINGS_FILE`). Pass the resolved settings path to scripts; leftover `.claude/*.local.md` files from older installs are still accepted when the override is unset.
 
 ```yaml
 # Backend mode
@@ -183,7 +183,7 @@ vector_db_hook_on_file_change: false
 All agents use `scripts/vector-db-init.py` instead of inline backend selection:
 
 ```
-<venv_python> '${CLAUDE_PLUGIN_ROOT}/scripts/vector-db-init.py' '.claude/gerdsenai.local.md' '<context>'
+<venv_python> '${CLAUDE_PLUGIN_ROOT}/scripts/vector-db-init.py' '<settings_file>' '<context>'
 ```
 
 Returns JSON:

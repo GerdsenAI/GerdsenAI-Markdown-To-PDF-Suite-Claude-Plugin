@@ -28,6 +28,53 @@ detect_platform() {
   fi
 }
 
+# --- Settings path resolution ---
+# Canonical per-project settings file. Override with GERDSENAI_SETTINGS_FILE
+# (exclusive: a set override is used even when the file is missing).
+# Older installs used a gitignored `.claude/*.local.md` file; those are still
+# accepted when the override is unset and the canonical path is absent.
+# Only a regular file whose front matter has document_builder_path: qualifies.
+# LC_ALL=C sort matches Python sorted() for ASCII paths.
+GERDSEN_DEFAULT_SETTINGS_FILE=".claude/gerdsenai-settings.md"
+
+_first_legacy_settings_file() {
+  local candidate
+  local old_nullglob
+  old_nullglob="$(shopt -p nullglob 2>/dev/null || true)"
+  shopt -s nullglob
+  local files=(.claude/*.local.md)
+  eval "${old_nullglob:-shopt -u nullglob}"
+  ((${#files[@]})) || return 0
+  while IFS= read -r candidate; do
+    [[ -f "$candidate" ]] || continue
+    if grep -q '^document_builder_path:' "$candidate" 2>/dev/null; then
+      echo "$candidate"
+      return 0
+    fi
+  done < <(printf '%s\n' "${files[@]}" | LC_ALL=C sort)
+}
+
+resolve_settings_file() {
+  if [[ -n "${GERDSENAI_SETTINGS_FILE:-}" ]]; then
+    echo "${GERDSENAI_SETTINGS_FILE/#\~/$HOME}"
+    return 0
+  fi
+
+  if [[ -f "$GERDSEN_DEFAULT_SETTINGS_FILE" ]]; then
+    echo "$GERDSEN_DEFAULT_SETTINGS_FILE"
+    return 0
+  fi
+
+  local legacy
+  legacy="$(_first_legacy_settings_file)"
+  if [[ -n "$legacy" ]]; then
+    echo "$legacy"
+    return 0
+  fi
+
+  echo "$GERDSEN_DEFAULT_SETTINGS_FILE"
+}
+
 # --- YAML Front Matter Parser ---
 # Reads a settings file and exports all known fields as GERDSEN_* variables.
 # Usage: parse_settings "/path/to/settings.md"

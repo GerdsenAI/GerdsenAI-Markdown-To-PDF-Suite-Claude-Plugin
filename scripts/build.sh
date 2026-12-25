@@ -44,8 +44,20 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-# Expand ~ in settings path
-SETTINGS_FILE="${SETTINGS_FILE/#\~/$HOME}"
+# GERDSENAI_SETTINGS_FILE wins even when a positional settings path exists.
+# When the override is unset, keep the positional path if present, otherwise
+# fall back to canonical / leftover `.claude/*.local.md` from older installs.
+if [[ -n "${GERDSENAI_SETTINGS_FILE:-}" ]]; then
+  SETTINGS_FILE="${GERDSENAI_SETTINGS_FILE/#\~/$HOME}"
+else
+  SETTINGS_FILE="${SETTINGS_FILE/#\~/$HOME}"
+  if [[ ! -f "$SETTINGS_FILE" ]]; then
+    RESOLVED="$(resolve_settings_file)"
+    if [[ -f "$RESOLVED" ]]; then
+      SETTINGS_FILE="$RESOLVED"
+    fi
+  fi
+fi
 
 # Parse settings using shared library
 parse_settings "$SETTINGS_FILE"

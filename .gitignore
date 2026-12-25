@@ -1,4 +1,5 @@
 # Claude Code local settings (contain machine-specific paths)
+.claude/gerdsenai-settings.md
 .claude/*.local.md
 .claude/*.local.json
 .claude/plans/

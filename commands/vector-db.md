@@ -8,7 +8,7 @@ You are managing vector database operations for GerdsenAI.
 
 ## Steps
 
-1. **Read settings** from `.claude/gerdsenai.local.md` to find the `document_builder_path`. If the file doesn't exist or `document_builder_path` is missing, offer to run setup: "The Document Builder isn't configured yet. Want me to set it up now?" Determine the venv Python path:
+1. **Read settings**: if `$GERDSENAI_SETTINGS_FILE` is set, use that path exclusively (do not fall back if it is missing). Otherwise use `.claude/gerdsenai-settings.md` if it exists, else the first C-locale-sorted `.claude/*.local.md` that contains `document_builder_path:`. If no settings file exists or `document_builder_path` is missing, offer to run setup: "The Document Builder isn't configured yet. Want me to set it up now?" Determine the venv Python path:
    - Windows: `<document_builder_path>/venv/Scripts/python.exe`
    - macOS/Linux: `<document_builder_path>/venv/bin/python`
 
@@ -116,7 +116,7 @@ Search the vector database with natural language.
 
 Full vector DB setup wizard — backends, indexes, embeddings, re-ranking, hooks.
 
-4. **Read current config** from `.claude/gerdsenai.local.md` for any existing vector DB settings.
+4. **Read current config** from the resolved settings file for any existing vector DB settings.
 
 5. **Backend selection** using AskUserQuestion:
    - "ChromaDB only (local, no API keys)" — installed by default during setup
@@ -164,7 +164,7 @@ Full vector DB setup wizard — backends, indexes, embeddings, re-ranking, hooks
    - "Flush on session end?" (recommended: yes)
    - "Auto-index file changes?" (warn: expensive, default: no)
 
-10. **Save all settings** to `.claude/gerdsenai.local.md`. **IMPORTANT on Windows**: Use Python to write with LF line endings (`newline='\n'`):
+10. **Save all settings** to the same resolved settings file that was read. If none exists, create `$GERDSENAI_SETTINGS_FILE` if set, otherwise `.claude/gerdsenai-settings.md`. Do not create a new canonical file that would shadow a leftover `.claude/*.local.md` unless you first copy every existing field (including `document_builder_path`). **IMPORTANT on Windows**: Use Python to write with LF line endings (`newline='\n'`):
     ```yaml
     vector_db_mode: "dual"
     vector_db_chromadb_enabled: "true"
@@ -192,7 +192,7 @@ Full vector DB setup wizard — backends, indexes, embeddings, re-ranking, hooks
 
 11. **Verify configuration** by running the unified init:
     ```
-    '<venv_python>' '${CLAUDE_PLUGIN_ROOT}/scripts/vector-db-init.py' '.claude/gerdsenai.local.md' 'research'
+    '<venv_python>' '${CLAUDE_PLUGIN_ROOT}/scripts/vector-db-init.py' '<settings_file>' 'research'
     ```
     Report: backends initialized, collection/index names, document counts.
 

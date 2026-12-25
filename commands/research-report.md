@@ -20,7 +20,7 @@ Begin at Phase 0 (Tool & Capability Discovery). Do not skip any phase. Execute e
 
 After Phase 8, offer to register the report for source monitoring:
 - Ask using AskUserQuestion: "Register this report for source monitoring? This tracks cited URLs so you can detect when sources change."
-- If yes, read `document_builder_path` from `.claude/gerdsenai.local.md` and determine the venv Python path:
+- If yes, read `document_builder_path` from the settings file already resolved in Phase 1 and determine the venv Python path:
   - Windows: `<document_builder_path>/venv/Scripts/python.exe`
   - macOS/Linux: `<document_builder_path>/venv/bin/python`
 - Run the source tracker:
@@ -35,7 +35,7 @@ After Phase 8, offer to register the report for source monitoring:
 
 If the argument IS a path to an existing `.md` file, check for a `.sources.json` manifest alongside it.
 
-Read `document_builder_path` from `.claude/gerdsenai.local.md`. Determine the venv Python path:
+Read `document_builder_path` from the resolved settings file: if `$GERDSENAI_SETTINGS_FILE` is set, use that path exclusively (do not fall back if it is missing). Otherwise use `.claude/gerdsenai-settings.md` if it exists, else the first C-locale-sorted `.claude/*.local.md` that contains `document_builder_path:`. Determine the venv Python path:
 - Windows: `<document_builder_path>/venv/Scripts/python.exe`
 - macOS/Linux: `<document_builder_path>/venv/bin/python`
 
@@ -87,7 +87,7 @@ Read `document_builder_path` from `.claude/gerdsenai.local.md`. Determine the ve
 
 8. Ask if the user wants to rebuild the PDF:
    ```
-   bash '${CLAUDE_PLUGIN_ROOT}/scripts/build.sh' '.claude/gerdsenai.local.md' '<markdown_file>'
+   bash '${CLAUDE_PLUGIN_ROOT}/scripts/build.sh' '<settings_file>' '<markdown_file>'
    ```
 
 9. Summary: sections updated, key changes found, PDF path if rebuilt.

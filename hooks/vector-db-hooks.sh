@@ -23,7 +23,7 @@ fi
 detect_platform
 
 # --- Read settings ---
-SETTINGS_FILE=".claude/gerdsenai.local.md"
+SETTINGS_FILE="$(resolve_settings_file)"
 
 if [[ ! -f "$SETTINGS_FILE" ]]; then
   exit 0

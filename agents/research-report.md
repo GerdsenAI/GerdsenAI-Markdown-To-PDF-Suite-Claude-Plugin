@@ -67,10 +67,10 @@ If NO search tools are found at all, warn the user and offer to proceed with lim
 
 ## Phase 0.5: Research Memory Setup
 
-Run the unified vector DB initializer to set up the configured backend(s):
+Resolve `<settings_file>` using the same rules as Phase 1, then run the unified vector DB initializer:
 
 ```
-<venv_python> '${CLAUDE_PLUGIN_ROOT}/scripts/vector-db-init.py' '.claude/gerdsenai.local.md' 'research'
+<venv_python> '${CLAUDE_PLUGIN_ROOT}/scripts/vector-db-init.py' '<settings_file>' 'research'
 ```
 
 Parse the JSON output to determine active backends, collection/index names, and document counts.
@@ -88,8 +88,8 @@ After initialization, check document counts in the JSON output. If > 0: "Found N
 ### Usage Throughout Research
 
 - **Store**: After each sub-agent returns findings, store a structured summary:
-  - ChromaDB: `<venv_python> '${CLAUDE_PLUGIN_ROOT}/scripts/chromadb-store.py' store '<collection>' '<summary>' --metadata '{"phase": "4", "facet": "..."}' --settings '.claude/gerdsenai.local.md'`
-  - Pinecone: `<venv_python> '${CLAUDE_PLUGIN_ROOT}/scripts/pinecone-store.py' store '<index>' '<summary>' --metadata '{"phase": "4", "facet": "..."}' --settings '.claude/gerdsenai.local.md'`
+  - ChromaDB: `<venv_python> '${CLAUDE_PLUGIN_ROOT}/scripts/chromadb-store.py' store '<collection>' '<summary>' --metadata '{"phase": "4", "facet": "..."}' --settings '<settings_file>'`
+  - Pinecone: `<venv_python> '${CLAUDE_PLUGIN_ROOT}/scripts/pinecone-store.py' store '<index>' '<summary>' --metadata '{"phase": "4", "facet": "..."}' --settings '<settings_file>'`
   - Dual mode: store to both backends
 - **Query**: During synthesis (Phase 6), query for specific facts and data points instead of re-reading all context
 - **Persist**: After PDF delivery, store the final report for future cross-referencing
@@ -98,14 +98,14 @@ If NO vector DB is available, proceed normally — all findings stay in conversa
 
 ## Phase 1: First-Run Detection & Settings
 
-1. Check if `.claude/gerdsenai.local.md` exists
+1. Resolve `<settings_file>`: if `$GERDSENAI_SETTINGS_FILE` is set, use that path exclusively (do not fall back if it is missing). Otherwise use `.claude/gerdsenai-settings.md` if it exists, else the first C-locale-sorted `.claude/*.local.md` that contains `document_builder_path:`.
 2. If missing, do NOT just tell the user to run setup. Guide them through setup inline:
    a. Ask where to install (default: `~/.gerdsenai/document-builder`)
    b. Run: `bash '${CLAUDE_PLUGIN_ROOT}/scripts/setup.sh' '<install_path>'`
    c. Ask output preference: same directory as source, custom directory, or builder PDFs/
    d. Ask logo preference: list files in `<install_path>/Assets/` and let user pick cover + footer logos
    e. Ask page size: A4 / Letter / Legal / A3
-   f. Save all preferences to `.claude/gerdsenai.local.md`
+   f. Save all preferences to `$GERDSENAI_SETTINGS_FILE` if set, otherwise `.claude/gerdsenai-settings.md`. Add that path to the project `.gitignore` if it is not already ignored.
 3. Read `citation_style` from settings (default to `APA` if the field is missing)
 4. Read output preferences for PDF delivery
 
@@ -353,7 +353,7 @@ Skip this phase only if the user explicitly requests it (e.g., "skip the review"
 1. Save the markdown report to the project directory
 2. Build the PDF:
    ```
-   bash '${CLAUDE_PLUGIN_ROOT}/scripts/build.sh' '.claude/gerdsenai.local.md' '<markdown_file>' [--output-dir '<dir>']
+   bash '${CLAUDE_PLUGIN_ROOT}/scripts/build.sh' '<settings_file>' '<markdown_file>' [--output-dir '<dir>']
    ```
 3. Report the result: PDF path, file size
 4. Offer revisions to content, structure, or formatting
